@@ -200,6 +200,12 @@ void Reset_Handler(void)
 	for(uint32_t i = 0; i < bssSectionSize; i++)
 		*(bssSectionStart++) = 0;
 
+	__asm volatile("LDR R0, =__stack_top__");
+	__asm volatile("MSR PSP, R0");
+	__asm volatile("MRS R0, CONTROL");
+	__asm volatile("ORR R0, R0, #0x2");
+	__asm volatile("MSR CONTROL, R0");
+
 	main();
 	
 	while(1);
