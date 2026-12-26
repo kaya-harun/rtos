@@ -1,3 +1,5 @@
 *.drawio
 *.swp
 *.o
+*.elf
+*.map
