@@ -10,5 +10,6 @@
 #include <stdint.h>
 
 void KernelInitTasks(void (*taskFunctions[])(void));
+void KernelStart(void);
 
 #endif /* INC_KERNERL_H_ */

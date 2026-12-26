@@ -29,3 +29,8 @@ void KernelInitTasks(void (*taskFunctions[])(void))
 {
 	InitTasks(taskFunctions);
 }
+
+void KernelStart(void)
+{
+	__asm volatile("SVC #0x0");
+}
