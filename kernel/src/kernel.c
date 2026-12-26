@@ -4,7 +4,7 @@
 
 typedef struct TCB
 {
-	uint32_t stackPtr;
+	uint32_t *stackPtr;
 }TCB;
 
 TCB tasks[MAX_TASKS];
