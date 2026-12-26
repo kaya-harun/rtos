@@ -9,4 +9,6 @@
 
 #include <stdint.h>
 
+void KernelInitTasks(void (*taskFunctions[])(void));
+
 #endif /* INC_KERNERL_H_ */
