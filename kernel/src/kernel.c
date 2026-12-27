@@ -9,7 +9,7 @@ typedef struct TCB
 }TCB;
 
 TCB tasks[MAX_TASKS];
-uint8_t curTask;
+TCB *curTask;
 static uint32_t stacks[MAX_TASKS][256] __attribute__((aligned(8)));
 
 static void InitTasks(void (*taskFunctions[])(void))
@@ -31,6 +31,7 @@ void KernelInit(void (*taskFunctions[])(void))
 	SHPR3 |= (0xF << 20) | (0xF << 28);		
 	InitTasks(taskFunctions);
 	Systick_Init();	//Could trigger before SVC
+	curTask = tasks;
 	__asm volatile("SVC #0x0");
 }
 
