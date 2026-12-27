@@ -1,4 +1,5 @@
 #include "kernel.h"
+#include "stm32f401re.h"
 
 #define MAX_TASKS 3
 
@@ -27,6 +28,13 @@ static void InitTasks(void (*taskFunctions[])(void))
 
 void KernelInit(void (*taskFunctions[])(void))
 {
+	SHPR3 |= (0xF << 20) | (0xF << 28);		
 	InitTasks(taskFunctions);
+	Systick_Init();	//Could trigger before SVC
 	__asm volatile("SVC #0x0");
+}
+
+void Systick_Handler(void)
+{
+	Systick_IRQ_Handle();
 }
