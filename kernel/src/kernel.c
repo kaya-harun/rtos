@@ -25,12 +25,8 @@ static void InitTasks(void (*taskFunctions[])(void))
 	}
 }
 
-void KernelInitTasks(void (*taskFunctions[])(void))
+void KernelInit(void (*taskFunctions[])(void))
 {
 	InitTasks(taskFunctions);
-}
-
-void KernelStart(void)
-{
 	__asm volatile("SVC #0x0");
 }
