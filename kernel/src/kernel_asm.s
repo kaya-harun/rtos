@@ -10,6 +10,8 @@
 
 .thumb_func
 SVCall_Handler:
+	CPSID I
+
 	@curTask = 0	
 	LDR R0, =curTask @R0 = &curTask
 	MOV R1, #0x0
@@ -23,5 +25,7 @@ SVCall_Handler:
 	LDMIA R0!, {R4-R11}
 
 	MSR PSP, R0
+
+	CPSIE I
 
 	BX LR
