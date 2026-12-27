@@ -11,6 +11,7 @@ typedef struct TCB
 TCB tasks[MAX_TASKS];
 TCB *curTask;
 static uint32_t stacks[MAX_TASKS][256] __attribute__((aligned(8)));
+uint8_t curTaskI;
 
 static void InitTasks(void (*taskFunctions[])(void))
 {
@@ -38,4 +39,13 @@ void KernelInit(void (*taskFunctions[])(void))
 void Systick_Handler(void)
 {
 	Systick_IRQ_Handle();
+	ICSR = (0x1U << 28); //Add tick based support
+}
+
+void Scheduler()
+{
+	if(++curTaskI >= MAX_TASKS)
+		curTaskI = 0;
+
+	curTask = &tasks[curTaskI];
 }
