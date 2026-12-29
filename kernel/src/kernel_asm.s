@@ -29,6 +29,7 @@ SVCall_Handler:
 
 .thumb_func
 PendSV_Handler:
+	CPSID I
 	@Save callee frame of curTask
 	MRS R0, PSP
 	STMDB R0!, {R4-R11}
@@ -50,5 +51,7 @@ PendSV_Handler:
 	@POP calle of curTask
 	LDMIA R0!, {R4-R11}
 	MSR PSP, R0
+
+	CPSIE I
 
 	BX LR
