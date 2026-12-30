@@ -9,6 +9,14 @@
 
 #include <stdint.h>
 
+#define MAX_TASKS 3
+
+typedef struct TCB
+{
+	uint32_t *stackPtr;
+}TCB;
+
+extern TCB tasks[MAX_TASKS];
 
 #define SHPR3	(*((volatile uint32_t*)0xE000ED20))
 #define ICSR	(*((volatile uint32_t*)0xE000ED04))
