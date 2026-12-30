@@ -3,6 +3,7 @@
 
 TCB tasks[MAX_TASKS];
 TCB *curTask;
+TCB *altCurTask;
 static uint32_t stacks[MAX_TASKS][256] __attribute__((aligned(8)));
 uint8_t curTaskI;
 
@@ -46,10 +47,11 @@ void Systick_Handler(void)
 
 void Scheduler()
 {
-	if(++curTaskI >= MAX_TASKS)
-		curTaskI = 0;
-
-	curTask = &tasks[curTaskI];
+	if(curTask->state == BLOCKED)
+	{
+		curTask = altCurTask;
+	}
+	curTask = curTask->next;
 }
 
 void BlockTask(TCB *tcb)
@@ -57,6 +59,12 @@ void BlockTask(TCB *tcb)
 	__asm volatile ("CPSID I");
 	if(tcb->state == READY)
 	{
+		if(tcb == curTask)
+		{
+			ICSR = (0x1U << 28); //Add tick based support
+			altCurTask = curTask->prev;
+		}
+
 		Remove(&readyList, tcb);
 		Insert(&blockedList, tcb);
 		tcb->state = BLOCKED;
