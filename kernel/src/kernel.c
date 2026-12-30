@@ -23,6 +23,9 @@ static void InitTasks(void (*taskFunctions[])(void))
 		*(--(tasks[i].stackPtr)) = 0x0; //LR
 		tasks[i].stackPtr -= 5; //R12, R3-R0
 		tasks[i].stackPtr -= 8; //R4-R11
+
+		tasks[i].state = READY;
+		Insert(&readyList, &tasks[i]);
 	}
 }
 
