@@ -54,22 +54,26 @@ void Scheduler()
 
 void BlockTask(TCB *tcb)
 {
+	__asm volatile ("CPSID I");
 	if(tcb->state == READY)
 	{
 		Remove(&readyList, tcb);
 		Insert(&blockedList, tcb);
 		tcb->state = BLOCKED;
 	}
+	__asm volatile ("CPSIE I");
 }
 
 void UnblockTask(TCB *tcb)
 {
+	__asm volatile ("CPSID I");
 	if(tcb->state == BLOCKED)
 	{
 		Remove(&blockedList, tcb);
 		Insert(&readyList, tcb);
 		tcb->state = READY;
 	}
+	__asm volatile ("CPSIE I");
 }
 
 static void Insert(TCB **list, TCB* tcb)
