@@ -31,7 +31,7 @@ static void InitTasks(void (*taskFunctions[])(void))
 
 void KernelInit(void (*taskFunctions[])(void))
 {
-	SHPR3 |= (0xF << 20) | (0xF << 28);		
+	SHPR3 |= (0xFU << 20) | (0xEU << 28);		
 	InitTasks(taskFunctions);
 	Systick_Init();	//Could trigger before SVC
 	curTask = tasks;
