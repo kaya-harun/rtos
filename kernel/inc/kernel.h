@@ -11,10 +11,21 @@
 
 #define MAX_TASKS 3
 
-typedef struct TCB
+typedef enum
+{
+	BLOCKED,
+	READY	
+}TaskState;
+
+typedef struct TCB TCB;
+
+struct TCB
 {
 	uint32_t *stackPtr;
-}TCB;
+	TCB *next;
+	TCB *prev;
+	TaskState state;
+};
 
 extern TCB tasks[MAX_TASKS];
 
