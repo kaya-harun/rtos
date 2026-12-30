@@ -8,6 +8,7 @@
 #define INC_KERNEL_H_
 
 #include <stdint.h>
+#include <stddef.h>
 
 #define MAX_TASKS 3
 
@@ -33,5 +34,7 @@ extern TCB tasks[MAX_TASKS];
 #define ICSR	(*((volatile uint32_t*)0xE000ED04))
 
 void KernelInit(void (*taskFunctions[])(void));
+void BlockTask(TCB *tcb);
+void UnblockTask(TCB *tcb);
 
 #endif /* INC_KERNERL_H_ */

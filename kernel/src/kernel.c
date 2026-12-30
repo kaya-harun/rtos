@@ -6,6 +6,12 @@ TCB *curTask;
 static uint32_t stacks[MAX_TASKS][256] __attribute__((aligned(8)));
 uint8_t curTaskI;
 
+TCB *readyList;
+TCB *blockedList;
+
+static void Insert(TCB **list, TCB* tcb);
+static void Remove(TCB **list, TCB* tcb);
+
 static void InitTasks(void (*taskFunctions[])(void))
 {
 	for(int i = 0; i < MAX_TASKS; i++)
@@ -41,4 +47,55 @@ void Scheduler()
 		curTaskI = 0;
 
 	curTask = &tasks[curTaskI];
+}
+
+void BlockTask(TCB *tcb)
+{
+	if(tcb->state == READY)
+	{
+		Remove(&readyList, tcb);
+		Insert(&blockedList, tcb);
+		tcb->state = BLOCKED;
+	}
+}
+
+void UnblockTask(TCB *tcb)
+{
+	if(tcb->state == BLOCKED)
+	{
+		Remove(&blockedList, tcb);
+		Insert(&readyList, tcb);
+		tcb->state = READY;
+	}
+}
+
+static void Insert(TCB **list, TCB* tcb)
+{
+	if(*list != NULL)
+	{
+		tcb->next = (*list)->next;
+		(*list)->next->prev = tcb;
+		(*list)->next = tcb;
+		tcb->prev = (*list);
+		(*list) = tcb;
+	}
+	else
+	{
+		(*list) = tcb;
+		tcb->next = tcb;
+		tcb->prev = tcb;
+	}
+}
+
+static void Remove(TCB **list, TCB* tcb)
+{
+	if(((*list)->next) == (*list))
+		(*list) = NULL;
+	else
+	{
+		tcb->prev->next = tcb->next;
+		tcb->next->prev = tcb->prev;
+		if(tcb == (*list))
+			(*list) = tcb->prev;
+	}
 }
