@@ -139,7 +139,7 @@ static void Remove(TCB **list, TCB* tcb)
 	}
 }
 
-__attribute ((naked)) void IdleTask(void)
+__attribute ((weak)) void IdleTask(void)
 {
 	Delay(4000);
 	UnblockTask(&tasks[0]);
