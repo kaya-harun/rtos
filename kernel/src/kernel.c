@@ -1,6 +1,7 @@
 #include "kernel.h"
 #include "stm32f401re.h"
 #include "list.h"
+#include "queue.h"
 
 TCB tasks[MAX_TASKS];
 TCB *curTask;
