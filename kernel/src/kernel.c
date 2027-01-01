@@ -1,5 +1,6 @@
 #include "kernel.h"
 #include "stm32f401re.h"
+#include "list.h"
 
 TCB tasks[MAX_TASKS];
 TCB *curTask;
@@ -9,9 +10,6 @@ uint8_t curTaskI;
 
 TCB *readyList;
 TCB *blockedList;
-
-static void Insert(TCB **list, TCB* tcb);
-static void Remove(TCB **list, TCB* tcb);
 
 __attribute ((naked)) void IdleTask(void);
 TCB idleTask;
@@ -108,36 +106,6 @@ void UnblockTask(TCB *tcb)
 	__asm volatile ("CPSIE I");
 }
 
-static void Insert(TCB **list, TCB* tcb)
-{
-	if(*list != NULL)
-	{
-		tcb->next = (*list)->next;
-		(*list)->next->prev = tcb;
-		(*list)->next = tcb;
-		tcb->prev = (*list);
-		(*list) = tcb;
-	}
-	else
-	{
-		(*list) = tcb;
-		tcb->next = tcb;
-		tcb->prev = tcb;
-	}
-}
-
-static void Remove(TCB **list, TCB* tcb)
-{
-	if(((*list)->next) == (*list))
-		(*list) = NULL;
-	else
-	{
-		tcb->prev->next = tcb->next;
-		tcb->next->prev = tcb->prev;
-		if(tcb == (*list))
-			(*list) = tcb->prev;
-	}
-}
 
 __attribute ((weak)) void IdleTask(void)
 {
