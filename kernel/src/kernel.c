@@ -5,10 +5,9 @@
 
 TCB tasks[MAX_TASKS];
 TCB *curTask;
-TCB *altCurTask;
 static uint32_t stacks[MAX_TASKS][256] __attribute__((aligned(8)));
-uint8_t curTaskI;
 
+Queue readyQueue;
 TCB *readyList;
 TCB *blockedList;
 
@@ -29,7 +28,7 @@ static void InitTasks(void (*taskFunctions[])(void))
 		tasks[i].stackPtr -= 8; //R4-R11
 
 		tasks[i].state = READY;
-		Insert(&readyList, &tasks[i]);
+		Enqueue(&readyQueue, &tasks[i]);
 	}
 
 	//Init idle task
@@ -60,16 +59,20 @@ void Systick_Handler(void)
 
 void Scheduler()
 {
-	if(readyList == NULL)
+	if((readyQueue.front == NULL) && (readyQueue.rear == NULL))
 	{
 		curTask = &idleTask;
-		return;
 	}
-	if(curTask->state == BLOCKED)
+	else
 	{
-		curTask = altCurTask;
+		if(curTask->state != BLOCKED)
+		{
+			Dequeue(&readyQueue);
+			Enqueue(&readyQueue, curTask);
+		}
+		curTask = readyQueue.front;
+			
 	}
-	curTask = curTask->next;
 }
 
 void BlockTask(TCB *tcb)
@@ -80,10 +83,9 @@ void BlockTask(TCB *tcb)
 		if(tcb == curTask)
 		{
 			ICSR = (0x1U << 28); //Add tick based support
-			altCurTask = curTask->prev;
 		}
 
-		Remove(&readyList, tcb);
+		RemoveQ(&readyQueue, tcb);
 		Insert(&blockedList, tcb);
 		tcb->state = BLOCKED;
 	}
@@ -95,13 +97,13 @@ void UnblockTask(TCB *tcb)
 	__asm volatile ("CPSID I");
 	if(tcb->state == BLOCKED)
 	{
-		if(readyList == NULL)
+		if((readyQueue.front == NULL) && (readyQueue.rear == NULL))
 		{
 			ICSR = (0x1U << 28); //Add tick based support
-			altCurTask = tcb;
 		}
+
 		Remove(&blockedList, tcb);
-		Insert(&readyList, tcb);
+		Enqueue(&readyQueue, tcb);
 		tcb->state = READY;
 	}
 	__asm volatile ("CPSIE I");
@@ -110,10 +112,5 @@ void UnblockTask(TCB *tcb)
 
 __attribute ((weak)) void IdleTask(void)
 {
-	Delay(4000);
-	UnblockTask(&tasks[0]);
-	UnblockTask(&tasks[1]);
-	while(1)
-	{
-	}
+	while(1);
 }
